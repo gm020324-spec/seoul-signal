@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울 시그널</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f5f2; --surface:#ffffff; --line:#e6e3dc; --grid:#efede8;
+  --text:#191919; --text2:#666666; --text3:#8a8a8a;
+  --accent:#0f4a96;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
+  --pos:#008a17; --neg:#d33a3b; --neu:#8a8a8a;
+  --chip:#f0eee9;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#121212; --surface:#191919; --line:#2c2c2c; --grid:#262626;
+    --text:#efefef; --text2:#9c9c9c; --text3:#7a7a7a;
+    --accent:#84b9f3;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05;
+    --pos:#0aac23; --neg:#eb6263; --neu:#7a7a7a;
+    --chip:#242424;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+h1{font-size:28px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--text2);margin-top:2px}
+.meta{color:var(--text3);font-size:13px;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media(max-width:900px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+.desc{color:var(--text2);font-size:13px;margin:0 0 14px}
+.chart{position:relative;height:300px}
+.chart.sm{height:200px}
+ul.brief{margin:0;padding-left:18px}
+ul.brief li{margin:6px 0}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:900px){.ideas{grid-template-columns:1fr}}
+.idea{border:1px solid var(--line);border-radius:12px;padding:14px}
+.idea .t{font-weight:600;margin:6px 0 4px}
+.idea .hook{font-style:italic;color:var(--text2);font-size:14px}
+.idea .why{color:var(--text2);font-size:13px;margin-top:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--text2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--text2);font-weight:500;font-size:12px;border-bottom:1px solid var(--line);padding:6px 6px}
+td{border-bottom:1px solid var(--grid);padding:7px 6px;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.up{color:var(--pos)}.down{color:var(--neg)}
+.hl{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--grid)}
+.hl:last-child{border-bottom:0}
+.hl a{color:var(--text);text-decoration:none;font-weight:500}
+.hl a:hover{text-decoration:underline}
+.hl .ko{color:var(--text2);font-size:13px}
+.hl .src{color:var(--text3);font-size:12px}
+.sent{font-size:12px;white-space:nowrap}
+.sent.positive{color:var(--pos)}.sent.negative{color:var(--neg)}.sent.neutral{color:var(--neu)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.filters button,select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:99px;padding:4px 12px;cursor:pointer}
+.filters button.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.scroll{max-height:520px;overflow:auto}
+.empty{color:var(--text3);font-size:14px;padding:20px 0;text-align:center}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.status .tag.ok::before{content:"●";color:var(--pos)}
+.status .tag.bad::before{content:"●";color:var(--neg)}
+.watch{border-left:3px solid var(--s4);padding:6px 12px;margin:8px 0;font-size:14px}
+.post{white-space:pre-wrap;background:var(--chip);border-radius:10px;padding:12px;font-size:14px;margin-top:6px}
+details summary{cursor:pointer;color:var(--text2);font-size:13px;margin-top:10px}
+footer{color:var(--text3);font-size:12px;margin-top:28px;line-height:1.7}
+.copy{font-size:12px;border:1px solid var(--line);background:none;color:var(--text2);border-radius:6px;padding:2px 8px;cursor:pointer;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title">서울 시그널</h1>
+      <div class="sub" id="subtitle"></div>
+    </div>
+    <div class="meta" id="meta">불러오는 중…</div>
+  </header>
+
+  <div class="grid">
+    <section class="card c12" id="brief-card">
+      <h2>오늘의 AI 브리프</h2>
+      <p class="desc" id="brief-desc">수집된 데이터를 바탕으로 AI가 정리한 오늘의 신호와 콘텐츠 아이디어</p>
+      <div id="brief"></div>
+      <div class="ideas" id="ideas"></div>
+      <div id="watch"></div>
+    </section>
+
+    <section class="card c8">
+      <h2>카테고리별 관심도 추이</h2>
+      <p class="desc">영어 위키백과 문서 조회수 합계 (반크 4개 플랫폼 기준, 7일 이동평균)</p>
+      <div class="chart"><canvas id="catChart" aria-label="카테고리별 관심도 추이 차트"></canvas></div>
+      <details><summary>표로 보기 (최근 7일 vs 이전 7일)</summary><div id="catTable"></div></details>
+    </section>
+
+    <section class="card c4">
+      <h2>관심 vs 보도 격차</h2>
+      <p class="desc">최근 7일 · 사람들의 관심 점유율과 언론 보도 점유율 비교. 관심이 보도보다 크면 홍보대사가 채울 빈틈</p>
+      <div class="chart"><canvas id="gapChart" aria-label="관심과 보도 점유율 비교 차트"></canvas></div>
+      <div id="gapNote" class="desc" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card c7">
+      <h2>급상승 키워드</h2>
+      <p class="desc">어제 조회수가 평소(직전 28일)보다 얼마나 튀었는지. z가 2 이상이면 뚜렷한 급상승</p>
+      <div class="scroll" style="max-height:380px"><div id="spikes"></div></div>
+    </section>
+
+    <section class="card c5">
+      <h2>키워드 살펴보기</h2>
+      <p class="desc">문서 하나를 골라 하루 조회수를 확인하세요</p>
+      <select id="kwSelect" aria-label="키워드 선택"></select>
+      <div class="chart sm" style="margin-top:12px"><canvas id="kwChart"></canvas></div>
+    </section>
+
+    <section class="card c6">
+      <h2>영어권 언론의 서울 보도량</h2>
+      <p class="desc">GDELT 기준, 미국 언론사가 'Seoul'을 언급한 하루 기사 수</p>
+      <div class="chart sm"><canvas id="volChart"></canvas></div>
+    </section>
+
+    <section class="card c6">
+      <h2>보도 논조</h2>
+      <p class="desc">GDELT 평균 어조 점수 · 0보다 크면 긍정적, 작으면 부정적</p>
+      <div class="chart sm"><canvas id="toneChart"></canvas></div>
+    </section>
+
+    <section class="card c12">
+      <h2>최근 헤드라인</h2>
+      <p class="desc">최근 14일 영어권 뉴스 · AI가 카테고리와 논조를 분류 (원문 링크는 각 언론사)</p>
+      <div class="filters" id="hlFilters"></div>
+      <div class="scroll" id="headlines"></div>
+    </section>
+
+    <section class="card c12" id="weekly-card">
+      <h2>주간 리포트</h2>
+      <p class="desc">매주 월요일 자동 생성 · SNS 게시글 초안 포함</p>
+      <div id="weekly"></div>
+    </section>
+
+    <section class="card c12">
+      <h2>수집 상태</h2>
+      <div class="status" id="status"></div>
+      <div id="missing" class="desc" style="margin-top:10px"></div>
+    </section>
+  </div>
+
+  <footer>
+    데이터: Wikimedia Pageviews API · GDELT Project · Google News RSS · AI 분석: Google Gemini<br>
+    위키 조회수와 GDELT 수치는 관심의 상대적 크기를 보여 주는 지표이며 실제 방문객 수가 아닙니다. AI 요약은 오류가 있을 수 있으니 원문을 확인하세요.
+  </footer>
+</div>
+
+<script>
+const CAT_ORDER = ["peaks","heritage","scenes","heroes"];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COLOR = {peaks:"--s1", heritage:"--s2", scenes:"--s3", heroes:"--s4"};
+const OTHER_NAMES = {society:"사회", politics:"정치·외교", economy:"경제·기술", other:"기타"};
+const SENT = {positive:"긍정", neutral:"중립", negative:"부정"};
+let META = {categories:{}};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("ko-KR");
+async function load(name, fallback){
+  try{ const r = await fetch(`data/${name}?v=${Date.now()}`); if(!r.ok) throw 0; return await r.json(); }
+  catch(e){ return fallback; }
+}
+function catName(k){ return META.categories[k]?.name || OTHER_NAMES[k] || k || "미분류"; }
+function catTag(k){
+  const c = COLOR[k] ? css(COLOR[k]) : css("--neu");
+  return `<span class="tag"><span class="dot" style="background:${c}"></span>${esc(catName(k))}</span>`;
+}
+function ma(arr, w=7){ return arr.map((_,i)=>{ if(i<w-1) return null; let s=0; for(let j=i-w+1;j<=i;j++) s+=arr[j]; return Math.round(s/w); }); }
+
+Chart.defaults.font.family = "Pretendard, -apple-system, sans-serif";
+Chart.defaults.color = css("--text2");
+Chart.defaults.borderColor = css("--grid");
+Chart.defaults.plugins.tooltip.backgroundColor = css("--surface");
+Chart.defaults.plugins.tooltip.titleColor = css("--text");
+Chart.defaults.plugins.tooltip.bodyColor = css("--text");
+Chart.defaults.plugins.tooltip.borderColor = css("--line");
+Chart.defaults.plugins.tooltip.borderWidth = 1;
+Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.boxPadding = 4;
+
+// 선 끝에 시리즈 이름을 직접 표시
+const endLabels = {
+  id:"endLabels",
+  afterDatasetsDraw(chart){
+    const {ctx, chartArea} = chart; ctx.save();
+    ctx.font = "12px Pretendard, sans-serif"; ctx.fillStyle = css("--text2"); ctx.textBaseline = "middle";
+    const items = [];
+    chart.data.datasets.forEach((ds,i)=>{
+      const meta = chart.getDatasetMeta(i); if(meta.hidden) return;
+      const pt = [...meta.data].reverse().find(p => p && !p.skip && Number.isFinite(p.y)); if(!pt) return;
+      items.push({label:ds.label, x:pt.x, y:pt.y});
+    });
+    items.sort((a,b)=>a.y-b.y);
+    for(let i=1;i<items.length;i++){ if(items[i].y - items[i-1].y < 14) items[i].y = items[i-1].y + 14; }
+    items.forEach(it => ctx.fillText(it.label, Math.min(it.x + 6, chartArea.right + 6), it.y));
+    ctx.restore();
+  }
+};
+const lineOpts = (extra={}) => ({
+  responsive:true, maintainAspectRatio:false,
+  interaction:{mode:"index", intersect:false},
+  elements:{point:{radius:0, hoverRadius:5, hitRadius:12}, line:{borderWidth:2, tension:.25}},
+  scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:7, autoSkip:true}},
+          y:{beginAtZero:true, ticks:{callback:v=>fmt(v)}}},
+  plugins:{legend:{position:"top", align:"start", labels:{boxWidth:10, boxHeight:10, usePointStyle:true}}},
+  ...extra
+});
+
+function renderMeta(meta){
+  META = meta;
+  document.getElementById("title").textContent = meta.project?.name || "서울 시그널";
+  document.getElementById("subtitle").textContent = meta.project?.subtitle || "";
+  const t = meta.last_run ? new Date(meta.last_run) : null;
+  document.getElementById("meta").innerHTML = t
+    ? `대상: ${esc(meta.target)}<br>마지막 업데이트: ${t.toLocaleString("ko-KR",{dateStyle:"medium", timeStyle:"short"})}`
+    : "아직 첫 수집 전입니다";
+  const names = {wikipedia:"위키백과", gdelt_timeline:"GDELT 보도량", google_news:"구글 뉴스", gdelt_articles:"GDELT 기사",
+                 ai_classify:"AI 분류", ai_brief:"AI 브리프", ai_weekly:"AI 주간 리포트"};
+  document.getElementById("status").innerHTML = Object.entries(meta.status||{}).map(([k,v]) =>
+    `<span class="tag ${v.ok?"ok":"bad"}" title="${esc(v.error||v.model||"")}">${esc(names[k]||k)}${v.ok?"":" · "+esc((v.error||"실패").slice(0,60))}</span>`).join("") || `<span class="empty">상태 정보 없음</span>`;
+  const miss = meta.status?.wikipedia?.missing || [];
+  document.getElementById("missing").textContent = miss.length ? `위키백과에서 찾지 못한 키워드: ${miss.join(", ")} → config.yaml에서 문서 제목을 확인하세요.` : "";
+}
+
+function renderBrief(ins, headlines){
+  const b = ins?.latest;
+  const box = document.getElementById("brief");
+  if(!b){ box.innerHTML = `<div class="empty">AI 브리프가 아직 없습니다. GEMINI_API_KEY를 설정하면 다음 수집부터 생성돼요.</div>`; return; }
+  document.getElementById("brief-desc").textContent = `${b.date} 기준 · ${b.model||""}`;
+  box.innerHTML = `<ul class="brief">${(b.brief||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  document.getElementById("ideas").innerHTML = (b.ideas||[]).map(i => {
+    const c = META.categories[i.platform] || {};
+    const plat = c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener" class="tag">${esc(c.platform)} ↗</a>` : `<span class="tag">${esc(c.platform||i.platform)}</span>`;
+    return `<div class="idea">${catTag(i.platform)} ${plat}
+      <div class="t">${esc(i.title)}</div>
+      <div class="hook">“${esc(i.hook_en)}”<button class="copy" data-copy="${esc(i.hook_en)}">복사</button></div>
+      <div class="why">${esc(i.why)}</div></div>`;
+  }).join("");
+  const byId = Object.fromEntries((headlines||[]).map(h=>[h.id,h]));
+  const w = (b.watch||[]).filter(x=>x.note);
+  document.getElementById("watch").innerHTML = w.length ? `<h2 style="margin-top:18px">확인이 필요한 보도</h2>` + w.map(x => {
+    const h = byId[x.id];
+    return `<div class="watch">${h?`<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><br>`:""}<span style="color:var(--text2)">${esc(x.note)}</span></div>`;
+  }).join("") : "";
+}
+
+function renderCategories(st){
+  const cs = st?.categories;
+  if(!cs || !cs.dates?.length || !Object.values(cs.series).some(s=>s.some(v=>v>0))){
+    document.getElementById("catChart").parentElement.innerHTML = `<div class="empty">첫 수집 후 표시됩니다</div>`; return;
+  }
+  const labels = cs.dates.map(d=>d.slice(5));
+  new Chart(document.getElementById("catChart"), {
+    type:"line", plugins:[endLabels],
+    data:{labels, datasets: CAT_ORDER.filter(k=>cs.series[k]).map(k=>({
+      label:catName(k), data:ma(cs.series[k]), borderColor:css(COLOR[k]), backgroundColor:css(COLOR[k]),
+      pointBackgroundColor:css(COLOR[k]), pointBorderColor:css("--surface"), pointBorderWidth:2, spanGaps:true}))},
+    options:lineOpts({layout:{padding:{right:78}}})
+  });
+  const rows = CAT_ORDER.filter(k=>cs.series[k]).map(k=>{
+    const s = cs.series[k], a = s.slice(-7).reduce((x,y)=>x+y,0), b = s.slice(-14,-7).reduce((x,y)=>x+y,0);
+    const ch = b ? ((a-b)/b*100).toFixed(1) : null;
+    return `<tr><td>${catTag(k)}</td><td class="num">${fmt(a)}</td><td class="num">${fmt(b)}</td><td class="num ${ch>0?"up":ch<0?"down":""}">${ch==null?"–":(ch>0?"+":"")+ch+"%"}</td></tr>`;
+  }).join("");
+  document.getElementById("catTable").innerHTML = `<table><tr><th>카테고리</th><th class="num">최근 7일</th><th class="num">이전 7일</th><th class="num">변화</th></tr>${rows}</table>`;
+}
+
+function renderGap(st){
+  const g = st?.gap;
+  if(!g || !g.rows.some(r=>r.interest_views>0)){
+    document.getElementById("gapChart").parentElement.innerHTML = `<div class="empty">첫 수집 후 표시됩니다</div>`; return;
+  }
+  new Chart(document.getElementById("gapChart"), {
+    type:"bar",
+    data:{labels:g.rows.map(r=>catName(r.category)), datasets:[
+      {label:"관심 점유율", data:g.rows.map(r=>r.interest_share), backgroundColor:css("--s1"), borderRadius:4, borderSkipped:"start"},
+      {label:"보도 점유율", data:g.rows.map(r=>r.coverage_share), backgroundColor:css("--s2"), borderRadius:4, borderSkipped:"start"}]},
+    options:{indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      datasets:{bar:{barPercentage:.8, categoryPercentage:.7, borderColor:css("--surface"), borderWidth:{right:0,top:1,bottom:1}}},
+      scales:{x:{beginAtZero:true, max:100, ticks:{callback:v=>v+"%"}}, y:{grid:{display:false}}},
+      plugins:{legend:{position:"top", align:"start", labels:{boxWidth:10, boxHeight:10, usePointStyle:true}},
+        tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw}%`}}}}
+  });
+  const best = [...g.rows].sort((a,b)=>b.gap-a.gap)[0];
+  document.getElementById("gapNote").textContent = g.headlines_classified
+    ? `가장 큰 빈틈: ${catName(best.category)} (관심 ${best.interest_share}% vs 보도 ${best.coverage_share}%) · 분류된 헤드라인 ${g.headlines_classified}건 기준`
+    : "보도 점유율은 AI 분류가 켜지면 계산돼요.";
+}
+
+function renderSpikes(st){
+  const rows = (st?.spikes||[]).slice(0,25);
+  if(!rows.length){ document.getElementById("spikes").innerHTML = `<div class="empty">조회수가 14일 이상 쌓이면 계산돼요</div>`; return; }
+  document.getElementById("spikes").innerHTML = `<table><tr><th>키워드</th><th>카테고리</th><th class="num">어제</th><th class="num">평소</th><th class="num">z</th><th class="num">주간 변화</th></tr>` +
+    rows.map(r=>`<tr><td>${esc(r.title)}</td><td>${catTag(r.category)}</td><td class="num">${fmt(r.views)}</td><td class="num">${fmt(Math.round(r.avg28))}</td>
+      <td class="num ${r.z>=2?"up":""}" style="${r.z>=2?"font-weight:600":""}">${r.z>=2?"▲ ":""}${r.z.toFixed(1)}</td>
+      <td class="num ${r.change7>0?"up":r.change7<0?"down":""}">${r.change7==null?"–":(r.change7>0?"+":"")+r.change7+"%"}</td></tr>`).join("") + `</table>`;
+}
+
+let kwChart;
+function renderKeyword(wiki){
+  const sel = document.getElementById("kwSelect");
+  const views = wiki?.views || {};
+  const opts = CAT_ORDER.flatMap(k => (META.categories[k]?.wiki||[]).filter(t=>views[t]).map(t=>({t,k})));
+  if(!opts.length){ sel.style.display="none"; document.getElementById("kwChart").parentElement.innerHTML = `<div class="empty">첫 수집 후 표시됩니다</div>`; return; }
+  sel.innerHTML = CAT_ORDER.map(k=>{
+    const items = opts.filter(o=>o.k===k); if(!items.length) return "";
+    return `<optgroup label="${esc(catName(k))}">${items.map(o=>`<option value="${esc(o.t)}" data-k="${k}">${esc(o.t)}</option>`).join("")}</optgroup>`;
+  }).join("");
+  const draw = () => {
+    const t = sel.value, k = sel.selectedOptions[0].dataset.k, s = views[t];
+    const days = Object.keys(s).sort().slice(-90);
+    kwChart?.destroy();
+    kwChart = new Chart(document.getElementById("kwChart"), {type:"line",
+      data:{labels:days.map(d=>d.slice(5)), datasets:[{label:t, data:days.map(d=>s[d]), borderColor:css(COLOR[k]), backgroundColor:css(COLOR[k]), pointBorderColor:css("--surface"), pointBorderWidth:2}]},
+      options:lineOpts({plugins:{legend:{display:false}}})});
+  };
+  sel.onchange = draw; draw();
+}
+
+function renderNews(tl){
+  const days = Object.keys(tl||{}).sort().slice(-90);
+  if(!days.length){
+    ["volChart","toneChart"].forEach(id=>document.getElementById(id).parentElement.innerHTML = `<div class="empty">첫 수집 후 표시됩니다</div>`); return;
+  }
+  const labels = days.map(d=>d.slice(5));
+  new Chart(document.getElementById("volChart"), {type:"line",
+    data:{labels, datasets:[{label:"기사 수", data:days.map(d=>tl[d].count), borderColor:css("--s1"), backgroundColor:css("--s1"), pointBorderColor:css("--surface"), pointBorderWidth:2}]},
+    options:lineOpts({plugins:{legend:{display:false}}})});
+  new Chart(document.getElementById("toneChart"), {type:"bar",
+    data:{labels, datasets:[{label:"평균 어조", data:days.map(d=>tl[d].tone),
+      backgroundColor:days.map(d=>(tl[d].tone??0)>=0?css("--s1"):css("--neg")), borderRadius:2}]},
+    options:{responsive:true, maintainAspectRatio:false, scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:7}}, y:{}},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>`평균 어조: ${c.raw?.toFixed?.(2) ?? "–"}`}}}}});
+}
+
+function renderHeadlines(hs){
+  const box = document.getElementById("headlines"), fbox = document.getElementById("hlFilters");
+  if(!hs?.length){ box.innerHTML = `<div class="empty">아직 수집된 헤드라인이 없습니다</div>`; return; }
+  const keys = ["all", ...CAT_ORDER, "society","politics","economy","other"].filter(k => k==="all" || hs.some(h=>h.category===k));
+  let cur = "all";
+  const draw = () => {
+    fbox.innerHTML = keys.map(k=>`<button data-k="${k}" class="${k===cur?"on":""}">${k==="all"?"전체 "+hs.length:esc(catName(k))+" "+hs.filter(h=>h.category===k).length}</button>`).join("");
+    fbox.querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=b.dataset.k; draw();});
+    const list = hs.filter(h=>cur==="all"||h.category===cur).slice(0,150);
+    box.innerHTML = list.map(h=>`<div class="hl"><div style="flex:1">
+      <a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a>
+      ${h.title_ko?`<div class="ko">${esc(h.title_ko)}</div>`:""}
+      <div class="src">${esc(h.source)} · ${esc(h.date)} · ${esc(h.origin)}</div></div>
+      <div style="text-align:right">${h.category?catTag(h.category):""}<div class="sent ${esc(h.sentiment)}">${SENT[h.sentiment]||""}</div></div></div>`).join("");
+  };
+  draw();
+}
+
+function renderWeekly(ws){
+  const box = document.getElementById("weekly");
+  if(!ws?.length){ box.innerHTML = `<div class="empty">첫 주간 리포트는 AI 키 설정 후 첫 실행 때 만들어져요</div>`; return; }
+  const sel = ws.length > 1 ? `<select id="wkSel">${ws.map((w,i)=>`<option value="${i}">${esc(w.week)}</option>`).join("")}</select>` : "";
+  const draw = i => {
+    const w = ws[i];
+    document.getElementById("wkBody").innerHTML = `<h2 style="margin-top:10px">${esc(w.headline)}</h2>
+      ${(w.summary||[]).map(p=>`<p>${esc(p)}</p>`).join("")}
+      <b>다음 주 활동 제안</b><ul class="brief">${(w.next_actions||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="grid" style="margin-top:12px"><div class="c6"><b>SNS 초안 (영어)</b><button class="copy" data-copy="${esc(w.sns_post_en)}">복사</button><div class="post">${esc(w.sns_post_en)}</div></div>
+      <div class="c6"><b>SNS 초안 (한국어)</b><button class="copy" data-copy="${esc(w.sns_post_ko)}">복사</button><div class="post">${esc(w.sns_post_ko)}</div></div></div>`;
+  };
+  box.innerHTML = sel + `<div id="wkBody"></div>`;
+  document.getElementById("wkSel")?.addEventListener("change", e=>draw(+e.target.value));
+  draw(0);
+}
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-copy]"); if(!b) return;
+  navigator.clipboard?.writeText(b.dataset.copy).then(()=>{ const t=b.textContent; b.textContent="복사됨"; setTimeout(()=>b.textContent=t,1200); });
+});
+
+(async ()=>{
+  const [meta, st, wiki, tl, hs, ins, ws] = await Promise.all([
+    load("meta.json", {categories:{}}), load("stats.json", null), load("wiki.json", null),
+    load("news_timeline.json", {}), load("headlines.json", []), load("insights.json", null), load("weekly.json", [])]);
+  renderMeta(meta);
+  renderBrief(ins, hs);
+  renderCategories(st);
+  renderGap(st);
+  renderSpikes(st);
+  renderKeyword(wiki);
+  renderNews(tl);
+  renderHeadlines(hs);
+  renderWeekly(ws);
+})();
+</script>
+</body>
+</html>
