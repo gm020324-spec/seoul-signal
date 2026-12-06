@@ -11,17 +11,38 @@ from . import net
 GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
 
 
+_blocked = False
+
+
 def _gdelt(params):
-    r = net.get(GDELT, params={**params, "format": "json"}, wait=30, retries=4)
-    time.sleep(10)  # GDELT는 5초에 1회 이하 요청을 권장
+    """GDELT 호출. 한도 초과(429)가 나면 이번 실행에서는 GDELT를 건너뛴다."""
+    global _blocked
+    if _blocked:
+        raise RuntimeError("GDELT 요청 한도 초과로 이번 실행은 건너뜀")
+    try:
+        r = net.get(GDELT, params={**params, "format": "json"}, wait=15, retries=2)
+    except RuntimeError as e:
+        if "429" in str(e):
+            _blocked = True
+        raise
+    time.sleep(8)  # GDELT는 5초에 1회 이하 요청을 권장
     text = r.text.strip()
     if not text.startswith("{"):
         raise RuntimeError(f"GDELT 응답 오류: {text[:120]}")
     return json.loads(text)
 
 
-def gdelt_timeline(query, country, timespan="3months"):
-    """{날짜: {count, total, tone}} 형태의 일별 보도량과 평균 논조."""
+def gdelt_timeline(query, countries, timespan="3months"):
+    """{날짜: {count, total, tone}} 형태의 일별 보도량과 평균 논조.
+    countries는 국가 표기 후보 목록 (예: unitedstates, US). 데이터가 나오는 첫 표기를 쓴다."""
+    for country in countries:
+        out = _gdelt_timeline_one(query, country, timespan)
+        if out:
+            return out
+    return {}
+
+
+def _gdelt_timeline_one(query, country, timespan):
     q = f"{query} sourcecountry:{country}"
     out = {}
     vol = _gdelt({"query": q, "mode": "timelinevolraw", "timespan": timespan})
@@ -46,10 +67,14 @@ def _hid(title):
     return hashlib.sha1(title.strip().lower().encode()).hexdigest()[:12]
 
 
-def gdelt_articles(query, country, timespan="1d", maxrecords=75):
-    q = f"{query} sourcecountry:{country} sourcelang:english"
-    data = _gdelt({"query": q, "mode": "artlist", "timespan": timespan,
-                   "maxrecords": maxrecords, "sort": "datedesc"})
+def gdelt_articles(query, countries, timespan="1d", maxrecords=75):
+    data = {}
+    for country in countries:
+        q = f"{query} sourcecountry:{country} sourcelang:english"
+        data = _gdelt({"query": q, "mode": "artlist", "timespan": timespan,
+                       "maxrecords": maxrecords, "sort": "datedesc"})
+        if data.get("articles"):
+            break
     out = []
     for a in data.get("articles", []):
         sd = a.get("seendate", "")

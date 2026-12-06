@@ -12,7 +12,7 @@ project:
 target:
   label: "미국·영어권"
   wikipedia_lang: "en"            # 위키백과 언어판 (en = 영어)
-  gdelt_country: "unitedstates"   # GDELT 언론사 국가 (띄어쓰기 없이)
+  gdelt_country: ["unitedstates", "US"]   # GDELT 언론사 국가 표기 후보 (이름 또는 FIPS 코드)
   gnews_hl: "en-US"               # 구글 뉴스 언어
   gnews_gl: "US"                  # 구글 뉴스 국가
   gnews_ceid: "US:en"

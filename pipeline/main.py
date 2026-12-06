@@ -25,6 +25,8 @@ def run(config_path=None, data_dir=None, today=None):
     store = Store(data_dir or os.path.join(ROOT, "docs", "data"))
     today = today or datetime.now(timezone.utc).date()
     tgt, cats = cfg["target"], cfg["categories"]
+    gc = tgt["gdelt_country"]
+    gdelt_countries = gc if isinstance(gc, list) else [gc]
     titles = [t for c in cats.values() for t in c["wiki"]]
     status = {}
 
@@ -43,7 +45,10 @@ def run(config_path=None, data_dir=None, today=None):
     try:
         tl = store.load("news_timeline.json", {})
         span = "3months" if len(tl) < 30 else "1month"
-        tl.update(news.gdelt_timeline(cfg["news_query"], tgt["gdelt_country"], span))
+        got = news.gdelt_timeline(cfg["news_query"], gdelt_countries, span)
+        if not got:
+            raise RuntimeError("GDELT가 빈 데이터를 돌려줌")
+        tl.update(got)
         cutoff = (today - timedelta(days=400)).isoformat()
         tl = {d: v for d, v in sorted(tl.items()) if d >= cutoff}
         store.save("news_timeline.json", tl)
@@ -56,7 +61,7 @@ def run(config_path=None, data_dir=None, today=None):
     fresh = []
     for name, fn in [
         ("google_news", lambda: news.google_news(cfg["news_query"], tgt["gnews_hl"], tgt["gnews_gl"], tgt["gnews_ceid"])),
-        ("gdelt_articles", lambda: news.gdelt_articles(cfg["news_query"], tgt["gdelt_country"])),
+        ("gdelt_articles", lambda: news.gdelt_articles(cfg["news_query"], gdelt_countries)),
     ]:
         try:
             got = fn()
