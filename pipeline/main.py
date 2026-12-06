@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import yaml
 
-from . import ai, news, stats, wiki
+from . import ai, explain, news, stats, wiki
 from .store import Store
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -153,9 +153,34 @@ def run(config_path=None, data_dir=None, today=None):
         status["ai_brief"] = {"ok": False, "error": "GEMINI_API_KEY가 설정되지 않음"}
     store.save("insights.json", insights)
 
+    # 7) 급상승 원인 추정
+    try:
+        ev_path = os.path.join(os.path.dirname(config_path or os.path.join(ROOT, "config.yaml")), "events.yaml")
+        events = yaml.safe_load(open(ev_path, encoding="utf-8")) if os.path.exists(ev_path) else []
+        items, cat_shifts, xerr = explain.gather(st["spikes"], st["categories"], cats, wdata, events, tgt, end)
+        result = {"date": today.isoformat(), "data_date": end.isoformat(), "items": items,
+                  "category_shifts": cat_shifts, "groups": [], "model": None}
+        if items and ai.available():
+            ctx = explain.evidence_for_ai(items, cat_shifts, cats)
+            data, m = ai.explain(ctx, models, lang)
+            by_key = {x.get("key"): x for x in data.get("items", [])}
+            for it in items:
+                x = by_key.get(it["key"], {})
+                it["summary"] = x.get("summary", "")
+                it["hypotheses"] = x.get("hypotheses", [])
+                it["unknown"] = bool(x.get("unknown", not it["hypotheses"]))
+                it["watch_next"] = x.get("watch_next", "")
+            result["groups"], result["model"] = data.get("groups", []), m
+        store.save("explanations.json", result)
+        status["ai_explain"] = {"ok": True, "targets": len(items), "errors": xerr[:5]}
+    except Exception as e:
+        traceback.print_exc()
+        status["ai_explain"] = {"ok": False, "error": str(e)[:300]}
+
     meta = {
         "project": cfg["project"],
         "target": tgt["label"],
+        "wikipedia_lang": tgt["wikipedia_lang"],
         "categories": {k: {"name": c["name"], "platform": c["platform"], "link": c.get("link", ""),
                            "wiki": c["wiki"]} for k, c in cats.items()},
         "last_run": datetime.now(timezone.utc).isoformat(timespec="minutes"),

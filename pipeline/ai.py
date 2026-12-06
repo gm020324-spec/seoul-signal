@@ -158,3 +158,28 @@ JSON으로만 답하라 (설명은 {lang}):
  "sns_post_en": "영어권 SNS에 올릴 서울 소개 게시글 (해시태그 포함, 280자 이내)",
  "sns_post_ko": "같은 내용의 한국어 게시글"}}"""
     return _call(prompt, models)
+
+
+def explain(context, models, lang):
+    prompt = f"""너는 영어권의 서울 관심도 변화를 해석하는 신중한 데이터 분석가다.
+아래는 영어 위키백과 조회수가 급상승한 키워드와, 그 시점에 수집한 증거다.
+증거 번호: N=그 무렵 해당 키워드 뉴스, E=위키백과 편집 기록, C=함께 오른 키워드, V=가까운 기념일·이벤트.
+
+[데이터]
+{json.dumps(context, ensure_ascii=False, indent=1)}
+
+규칙:
+- 각 키워드마다 급상승 원인 가설을 가능성 높은 순서로 최대 3개 제시하라.
+- 모든 가설에는 반드시 근거 증거 번호를 붙여라. 증거와 연결되지 않는 추측은 쓰지 마라.
+- confidence: high(날짜와 내용이 직접 맞는 뉴스·이벤트가 있음), medium(간접 증거), low(약한 정황).
+- 증거가 없거나 너무 약하면 hypotheses를 비우고 unknown을 true로 하라. 지어내는 것보다 '원인 불명'이 낫다.
+- 여러 키워드가 같은 원인으로 함께 오른 것으로 보이면 groups에 묶어라.
+- watch_next: 가설을 확인하려면 무엇을 더 보면 되는지 한 문장.
+- 모든 문장은 {lang}로.
+
+JSON으로만 답하라:
+{{"items": [{{"key": "키워드", "summary": "한 문장 요약",
+   "hypotheses": [{{"reason": "...", "confidence": "high|medium|low", "evidence": ["N1", "V1"]}}],
+   "unknown": false, "watch_next": "..."}}],
+ "groups": [{{"keys": ["...", "..."], "summary": "공통 원인 추정"}}]}}"""
+    return _call(prompt, models)

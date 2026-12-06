@@ -90,8 +90,13 @@ def gdelt_articles(query, countries, timespan="1d", maxrecords=75):
 
 
 def google_news(query, hl, gl, ceid):
+    return google_news_raw(f"{query} when:1d", hl, gl, ceid)
+
+
+def google_news_raw(q, hl, gl, ceid):
+    """구글 뉴스 RSS 검색 (q에 검색 연산자를 그대로 넣는다)."""
     r = net.get("https://news.google.com/rss/search",
-                params={"q": f"{query} when:1d", "hl": hl, "gl": gl, "ceid": ceid})
+                params={"q": q, "hl": hl, "gl": gl, "ceid": ceid})
     root = ET.fromstring(r.content)
     out = []
     for item in root.iter("item"):

@@ -14,6 +14,7 @@
 | 헤드라인을 카테고리·논조별로 분류하고 한국어로 번역 | Google Gemini |
 | 급상승 키워드 탐지, 관심-보도 격차 계산 | 자체 통계 |
 | 오늘의 브리프, 콘텐츠 아이디어 3개, 확인이 필요한 보도 | Google Gemini |
+| 급상승 키워드의 원인 추정 (그 무렵 뉴스·위키 편집 기록·함께 오른 키워드·기념일을 근거로 가설 제시) | Google News, Wikipedia, Gemini |
 | (매주 월요일) 주간 리포트와 SNS 게시글 초안 | Google Gemini |
 
 비용은 **0원**입니다. GitHub(무료)이 매일 아침 7시쯤 자동으로 돌리고, 결과를 웹페이지로 공개합니다.
@@ -96,6 +97,8 @@ Finder에서 `Cmd + Shift + .` 을 누르면 보입니다. 이 폴더도 꼭 같
   `wikipedia_lang: "es"`, `gdelt_country: "mexico"`, `gnews_hl: "es-419"`, `gnews_gl: "MX"`, `gnews_ceid: "MX:es-419"`.
   이때 `wiki:` 키워드도 그 언어판의 문서 제목으로 바꿔야 해요
 
+- **기념일·이벤트 추가:** `events.yaml`에 드라마 공개일, 축제, 기념일을 적어 두면 원인 추정 때 증거로 쓰여요
+
 대시보드 맨 아래 **수집 상태**에 위키에서 찾지 못한 키워드가 표시되니, 제목을 틀려도 바로 알 수 있어요.
 
 ## 지표 읽는 법
@@ -134,10 +137,12 @@ GitHub Actions(공개 저장소)와 Pages는 무료이고, Gemini는 무료 등�
 
 ```
 config.yaml              설정 (여기만 고치면 됨)
+events.yaml              원인 추정에 쓰는 기념일·이벤트 달력
 pipeline/                수집·분석 프로그램
   wiki.py                위키백과 조회수
   news.py                GDELT, 구글 뉴스
   stats.py               급상승·격차 계산
+  explain.py             급상승 원인 추정용 증거 수집
   ai.py                  Gemini 분석
   main.py                전체 실행 순서
 docs/index.html          대시보드 웹페이지

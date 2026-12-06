@@ -1,0 +1,47 @@
+# ─────────────────────────────────────────────────────────────
+#  기념일·이벤트 달력
+#  급상승 원인을 추정할 때 날짜가 가까운 이벤트를 증거로 씁니다.
+#  date: "MM-DD" 는 매년 반복, "YYYY-MM-DD" 는 그해 한 번.
+#  keywords: config.yaml의 위키 문서 제목 (관련 있는 것만)
+#  새 드라마·영화 공개일, 축제, 공연 날짜를 자유롭게 추가하세요.
+# ─────────────────────────────────────────────────────────────
+
+- date: "03-01"
+  name: "삼일절 (3·1 운동 기념일)"
+  keywords: ["March 1st Movement", "Tapgol Park", "Yu Gwan-sun", "Seodaemun Prison"]
+
+- date: "04-11"
+  name: "대한민국 임시정부 수립 기념일"
+  keywords: ["Provisional Government of the Republic of Korea", "Kim Gu"]
+
+- date: "08-15"
+  name: "광복절"
+  keywords: ["March 1st Movement", "Seodaemun Prison", "Kim Gu", "Ahn Jung-geun", "Yu Gwan-sun", "Provisional Government of the Republic of Korea"]
+
+- date: "11-17"
+  name: "순국선열의 날"
+  keywords: ["Seodaemun Prison", "Ahn Jung-geun", "Yu Gwan-sun", "Kim Gu"]
+
+- date: "10-26"
+  name: "안중근 의거일 (1909년 하얼빈)"
+  keywords: ["Ahn Jung-geun"]
+
+- date: "03-26"
+  name: "안중근 순국일 (1910년)"
+  keywords: ["Ahn Jung-geun"]
+
+- date: "09-28"
+  name: "유관순 순국일 (1920년)"
+  keywords: ["Yu Gwan-sun", "Seodaemun Prison"]
+
+- date: "06-26"
+  name: "김구 서거일 (1949년)"
+  keywords: ["Kim Gu"]
+
+- date: "10-09"
+  name: "한글날"
+  keywords: ["Gyeongbokgung", "Gwanghwamun"]
+
+- date: "2025-06-20"
+  name: "KPop Demon Hunters 넷플릭스 공개"
+  keywords: ["KPop Demon Hunters", "K-pop", "N Seoul Tower", "Bukchon Hanok Village"]

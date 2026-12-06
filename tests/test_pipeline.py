@@ -38,6 +38,10 @@ def fake_get(today):
 
     def _get(url, params=None, **kw):
         params = params or {}
+        if "w/api.php" in url and params.get("prop") == "revisions":
+            revs = [{"timestamp": (today - timedelta(days=i)).strftime("%Y-%m-%dT10:00:00Z"),
+                     "comment": f"edit {i}"} for i in (1, 1, 2, 2, 30, 50)]
+            return FakeResp(body={"query": {"pages": {"1": {"title": params["titles"], "revisions": revs}}}})
         if "w/api.php" in url:
             titles = params["titles"].split("|")
             pages, redirects = {}, []
@@ -98,6 +102,11 @@ def fake_post(url, payload, headers=None, timeout=0):
         cats = ["heritage", "economy", "scenes", "peaks"]
         out = {"items": [{"i": i, "category": cats[i % 4], "sentiment": "positive" if i % 2 == 0 else "neutral",
                           "title_ko": f"(테스트 번역 {i})"} for i in range(n)]}
+    elif "급상승한 키워드" in prompt:
+        out = {"items": [{"key": "Gyeongbokgung", "summary": "야간 개장 보도와 겹침",
+                          "hypotheses": [{"reason": "궁궐 야간 관람 기록 보도", "confidence": "high", "evidence": ["N1", "E"]}],
+                          "unknown": False, "watch_next": "다음 주 보도 추이"}],
+               "groups": []}
     elif "주간 리포트" in prompt:
         out = {"headline": "테스트 주간 요약", "summary": ["문단"], "next_actions": ["a", "b", "c"],
                "sns_post_en": "Test post #Seoul", "sns_post_ko": "테스트 게시글"}
@@ -134,6 +143,10 @@ def test_full_pipeline():
         assert load("insights.json")["latest"]["brief"]
         assert load("weekly.json")[0]["week"] == "2026-W50"
         assert st["gap"]["headlines_classified"] > 0
+        ex = load("explanations.json")
+        g = [i for i in ex["items"] if i["key"] == "Gyeongbokgung"][0]
+        assert g["hypotheses"] and g["news"] and g["edits"]["surge"], "원인 추정"
+        assert meta["status"]["ai_explain"]["ok"]
         print("OK", json.dumps(meta["status"], ensure_ascii=False))
 
 
