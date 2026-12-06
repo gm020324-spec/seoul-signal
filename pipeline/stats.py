@@ -66,10 +66,10 @@ def interest_coverage_gap(views, categories, headlines, end: date, days=7):
     rows = []
     for k in CORE:
         ishare = interest[k] / ti * 100 if ti else 0
-        cshare = coverage[k] / tc * 100 if tc else 0
+        cshare = coverage[k] / tc * 100 if tc else None
         rows.append({"category": k, "interest_views": interest[k],
                      "interest_share": round(ishare, 1),
                      "headline_count": coverage[k],
-                     "coverage_share": round(cshare, 1),
-                     "gap": round(ishare - cshare, 1)})
+                     "coverage_share": None if cshare is None else round(cshare, 1),
+                     "gap": None if cshare is None else round(ishare - cshare, 1)})
     return {"rows": rows, "headlines_classified": tc, "window_days": days}

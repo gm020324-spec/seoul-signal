@@ -12,8 +12,8 @@ GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
 
 
 def _gdelt(params):
-    r = net.get(GDELT, params={**params, "format": "json"}, wait=10)
-    time.sleep(6)  # GDELT는 5초에 1회 이하 요청을 권장
+    r = net.get(GDELT, params={**params, "format": "json"}, wait=30, retries=4)
+    time.sleep(10)  # GDELT는 5초에 1회 이하 요청을 권장
     text = r.text.strip()
     if not text.startswith("{"):
         raise RuntimeError(f"GDELT 응답 오류: {text[:120]}")

@@ -302,7 +302,7 @@ function renderGap(st){
       plugins:{legend:{position:"top", align:"start", labels:{boxWidth:10, boxHeight:10, usePointStyle:true}},
         tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw}%`}}}}
   });
-  const best = [...g.rows].sort((a,b)=>b.gap-a.gap)[0];
+  const best = [...g.rows].sort((a,b)=>(b.gap??-999)-(a.gap??-999))[0];
   document.getElementById("gapNote").textContent = g.headlines_classified
     ? `가장 큰 빈틈: ${catName(best.category)} (관심 ${best.interest_share}% vs 보도 ${best.coverage_share}%) · 분류된 헤드라인 ${g.headlines_classified}건 기준`
     : "보도 점유율은 AI 분류가 켜지면 계산돼요.";

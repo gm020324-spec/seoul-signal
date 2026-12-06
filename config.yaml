@@ -20,9 +20,9 @@ target:
 # 뉴스에서 찾을 검색어
 news_query: "Seoul"
 
-# AI 설정 (Gemini). 모델이 없어지면 다음 모델로 자동 전환해요.
+# AI 설정 (Gemini). 아래 모델이 모두 안 되면 사용 가능한 Flash 모델을 자동으로 찾아 써요.
 ai:
-  models: ["gemini-3-flash", "gemini-3-flash-preview", "gemini-2.5-flash"]
+  models: ["gemini-3-flash-preview", "gemini-3-flash"]
   max_headlines: 80
   output_language: "한국어"
 
@@ -59,7 +59,7 @@ categories:
       - "K-pop"
       - "Korean drama"
       - "KPop Demon Hunters"
-      - "Hongdae"
+      - "Hongdae (area)"
       - "Myeong-dong"
       - "Seongsu-dong"
       - "N Seoul Tower"

@@ -26,6 +26,23 @@ def available():
     return bool(os.environ.get("GEMINI_API_KEY"))
 
 
+def discover_models():
+    """API 키로 쓸 수 있는 텍스트용 Flash 모델 목록 (최신 버전 우선)."""
+    key = os.environ["GEMINI_API_KEY"]
+    try:
+        r = net.get("https://generativelanguage.googleapis.com/v1beta/models",
+                    params={"key": key, "pageSize": 200}, retries=2)
+    except RuntimeError:
+        return []
+    names = []
+    for m in r.json().get("models", []):
+        name = m.get("name", "").replace("models/", "")
+        if ("generateContent" in m.get("supportedGenerationMethods", []) and "flash" in name
+                and not any(x in name for x in ("image", "tts", "live", "audio", "embedding", "thinking", "exp"))):
+            names.append(name)
+    return sorted(names, reverse=True)
+
+
 def _call(prompt, models):
     key = os.environ["GEMINI_API_KEY"]
     payload = {
@@ -33,13 +50,28 @@ def _call(prompt, models):
         "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"},
     }
     errors = []
-    for model in models:
+    tried = set()
+    queue = list(models)
+    discovered = False
+    while True:
+        if not queue:
+            if discovered:
+                break
+            discovered = True
+            queue = [m for m in discover_models() if m not in tried][:4]
+            if not queue:
+                break
+        model = queue.pop(0)
+        tried.add(model)
         for attempt in range(3):
             r = net.post_json(API.format(model=model), payload,
                               headers={"x-goog-api-key": key})
-            if r.status_code == 429:
-                time.sleep(30 * (attempt + 1))
-                continue
+            if r.status_code in (429, 500, 503):
+                if attempt < 2:
+                    time.sleep(20 * (attempt + 1))
+                    continue
+                errors.append(f"{model}: 일시적 오류(HTTP {r.status_code})")
+                break
             if r.status_code in (400, 404) and "not found" in r.text.lower():
                 errors.append(f"{model}: 모델 없음")
                 break
@@ -52,9 +84,7 @@ def _call(prompt, models):
             except (KeyError, IndexError, json.JSONDecodeError) as e:
                 errors.append(f"{model}: 응답 해석 실패 {e}")
                 break
-        else:
-            errors.append(f"{model}: 사용량 한도 초과(429)")
-    raise GeminiError(" / ".join(errors))
+    raise GeminiError(" / ".join(errors) or "사용 가능한 모델 없음")
 
 
 def classify(headlines, models, lang):
@@ -92,7 +122,7 @@ JSON으로만 답하라:
 def daily_brief(context, models, lang):
     prompt = f"""너는 반크(VANK) '글로벌 서울 AI 문화관광 홍보대사'를 돕는 데이터 분석가다.
 아래는 미국·영어권에서 서울에 대한 관심과 보도를 수집한 실제 데이터다.
-데이터에 없는 숫자나 사실은 절대 만들지 마라. 근거가 약하면 '신호가 약함'이라고 써라.
+데이터에 없는 숫자나 사실은 절대 만들지 마라. 근거가 약하면 '신호가 약함'이라고 써라.\ninterest_vs_coverage에서 coverage_share가 null이면 헤드라인 분류가 아직 안 된 것이니 보도 점유율·격차는 언급하지 마라.
 
 [데이터]
 {json.dumps(context, ensure_ascii=False, indent=1)}
