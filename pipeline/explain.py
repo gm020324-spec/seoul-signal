@@ -30,7 +30,8 @@ def select_targets(spikes, cat_series, categories):
     """뚜렷한 급상승: z≥2, 또는 주간 +50% 이상이면서 주간 조회수 100회 이상."""
     picked = []
     for r in spikes:
-        strong = r["z"] >= 2 or ((r.get("change7") or 0) >= 50 and r["week"] >= 100)
+        # 조회수가 너무 적으면 작은 흔들림도 급상승처럼 보이므로 제외
+        strong = (r["z"] >= 2 and r["avg28"] >= 30) or ((r.get("change7") or 0) >= 50 and r["week"] >= 200)
         if strong:
             picked.append(r)
     picked.sort(key=lambda r: (r["z"] >= 2, (r.get("change7") or 0)), reverse=True)
@@ -52,14 +53,23 @@ def co_movers(spikes, title):
             if r["title"] != title and ((r.get("change7") or 0) >= 30 or r["z"] >= 1.5)][:6]
 
 
+def mentions(title, names):
+    """제목에 키워드가 독립된 단어로 들어 있는지 (예: 'Kim Gu'는 'Kim Gu-ra'와 구분)."""
+    for n in names:
+        if re.search(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", title, re.IGNORECASE):
+            return True
+    return False
+
+
 def keyword_news(names, peak: date, hl, gl, ceid, limit=8):
-    """급상승일 4일 전 ~ 1일 후 기사. 없으면 최근 14일로 넓힌다."""
+    """급상승일 4일 전 ~ 1일 후 기사. 없으면 최근 14일로 넓힌다.
+    동명이인·비슷한 이름 기사를 거르기 위해 제목에 키워드가 정확히 들어간 것만 남긴다."""
     q = " OR ".join(f'"{n}"' for n in dict.fromkeys(names))
     if len(names) > 1:
         q = f"({q})"
     after, before = peak - timedelta(days=4), peak + timedelta(days=2)
     for query in (f"{q} after:{after} before:{before}", f"{q} when:14d"):
-        items = news.google_news_raw(query, hl, gl, ceid)
+        items = [n for n in news.google_news_raw(query, hl, gl, ceid) if mentions(n["title"], names)]
         if items:
             return items[:limit], query
         time.sleep(1)

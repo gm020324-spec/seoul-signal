@@ -84,6 +84,8 @@ def fake_get(today):
             rss = f"""<rss><channel>
 <item><title>K-pop fans flock to Seongsu pop-up stores - Example Times</title><link>https://ex.org/1</link>
 <pubDate>{today.strftime('%a, %d %b %Y')} 03:00:00 GMT</pubDate><source url="https://ex.org">Example Times</source></item>
+<item><title>Gyeongbokgung night tours draw record crowds - Daily Ex</title><link>https://ex.org/3</link>
+<pubDate>{today.strftime('%a, %d %b %Y')} 05:00:00 GMT</pubDate><source url="https://ex.net">Daily Ex</source></item>
 <item><title>Seoul announces new Han River park plan - Daily Ex</title><link>https://ex.org/2</link>
 <pubDate>{today.strftime('%a, %d %b %Y')} 04:00:00 GMT</pubDate><source url="https://ex.net">Daily Ex</source></item>
 </channel></rss>"""
