@@ -10,154 +10,183 @@
 <style>
 :root{
   color-scheme: light;
-  --bg:#f6f5f2; --surface:#ffffff; --line:#e6e3dc; --grid:#efede8;
-  --text:#191919; --text2:#666666; --text3:#8a8a8a;
-  --accent:#0f4a96;
+  --bg:#ffffff; --surface:#ffffff; --line:#e9e9e9; --grid:#f2f2f2;
+  --text:#111111; --text2:#5f5f5f; --text3:#9a9a9a;
   --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
-  --pos:#008a17; --neg:#d33a3b; --neu:#8a8a8a;
-  --chip:#f0eee9;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    color-scheme: dark;
-    --bg:#121212; --surface:#191919; --line:#2c2c2c; --grid:#262626;
-    --text:#efefef; --text2:#9c9c9c; --text3:#7a7a7a;
-    --accent:#84b9f3;
-    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05;
-    --pos:#0aac23; --neg:#eb6263; --neu:#7a7a7a;
-    --chip:#242424;
-  }
+  --pos:#008a17; --neg:#d33a3b; --neu:#9a9a9a;
+  --chip:#ffffff;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
+body{margin:0;background:#fff;color:var(--text);
   font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  font-size:15px;line-height:1.55}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
-h1{font-size:28px;margin:0;letter-spacing:-.02em}
-.sub{color:var(--text2);margin-top:2px}
-.meta{color:var(--text3);font-size:13px;text-align:right}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 24px 80px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.brand{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3)}
+.meta{color:var(--text3);font-size:13px}
+h1{font-size:44px;line-height:1.15;letter-spacing:-.035em;margin:18px 0 14px;font-weight:700}
+.lede{font-size:18px;color:var(--text2);max-width:760px;margin:0}
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:44px 0 8px;padding-top:28px;border-top:1px solid var(--text)}
+.about h3{font-size:13px;letter-spacing:.08em;color:var(--text3);margin:0 0 10px;font-weight:600}
+.about p,.about li{font-size:14.5px;color:var(--text);margin:0}
+.about ol{margin:0;padding-left:18px}.about li{margin:4px 0}
+@media(max-width:860px){.about{grid-template-columns:1fr;gap:24px}h1{font-size:34px}}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:40px}
+.card{padding:40px 0 36px;border-top:1px solid var(--line)}
 .c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
 @media(max-width:900px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
-h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
-.desc{color:var(--text2);font-size:13px;margin:0 0 14px}
+.num-label{font-size:12px;color:var(--text3);letter-spacing:.08em;font-variant-numeric:tabular-nums;margin-bottom:6px}
+h2{font-size:21px;margin:0 0 6px;letter-spacing:-.02em;font-weight:700}
+.desc{color:var(--text2);font-size:14px;margin:0 0 20px;max-width:720px}
 .chart{position:relative;height:300px}
-.chart.sm{height:200px}
-ul.brief{margin:0;padding-left:18px}
-ul.brief li{margin:6px 0}
-.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.chart.sm{height:210px}
+ul.brief{margin:0;padding:0;list-style:none;counter-reset:b}
+ul.brief li{position:relative;padding:12px 0 12px 34px;border-bottom:1px solid var(--grid);font-size:15.5px}
+ul.brief li::before{counter-increment:b;content:counter(b,decimal-leading-zero);position:absolute;left:0;top:13px;font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:28px}
 @media(max-width:900px){.ideas{grid-template-columns:1fr}}
-.idea{border:1px solid var(--line);border-radius:12px;padding:14px}
-.idea .t{font-weight:600;margin:6px 0 4px}
-.idea .hook{font-style:italic;color:var(--text2);font-size:14px}
-.idea .why{color:var(--text2);font-size:13px;margin-top:6px}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--text2);white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.idea{border-top:2px solid var(--text);padding-top:14px}
+.idea .t{font-weight:700;font-size:16px;margin:10px 0 8px;letter-spacing:-.01em}
+.idea .hook{color:var(--text2);font-size:14px}
+.idea .why{color:var(--text3);font-size:13px;margin-top:10px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:0;color:var(--text2);white-space:nowrap;text-decoration:none;margin-right:10px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--text2);font-weight:500;font-size:12px;border-bottom:1px solid var(--line);padding:6px 6px}
-td{border-bottom:1px solid var(--grid);padding:7px 6px;vertical-align:top}
+th{text-align:left;color:var(--text3);font-weight:500;font-size:12px;border-bottom:1px solid var(--text);padding:8px 6px}
+td{border-bottom:1px solid var(--grid);padding:9px 6px;vertical-align:top}
 td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .up{color:var(--pos)}.down{color:var(--neg)}
-.hl{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--grid)}
+.hl{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--grid)}
 .hl:last-child{border-bottom:0}
-.hl a{color:var(--text);text-decoration:none;font-weight:500}
+.hl a{color:var(--text);text-decoration:none;font-weight:600}
 .hl a:hover{text-decoration:underline}
-.hl .ko{color:var(--text2);font-size:13px}
-.hl .src{color:var(--text3);font-size:12px}
-.sent{font-size:12px;white-space:nowrap}
+.hl .ko{color:var(--text2);font-size:13.5px;margin-top:2px}
+.hl .src{color:var(--text3);font-size:12px;margin-top:2px}
+.sent{font-size:12px;white-space:nowrap;margin-top:4px}
 .sent.positive{color:var(--pos)}.sent.negative{color:var(--neg)}.sent.neutral{color:var(--neu)}
-.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.filters button,select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:99px;padding:4px 12px;cursor:pointer}
-.filters button.on{background:var(--text);color:var(--surface);border-color:var(--text)}
-.scroll{max-height:520px;overflow:auto}
-.empty{color:var(--text3);font-size:14px;padding:20px 0;text-align:center}
-.status{display:flex;flex-wrap:wrap;gap:8px}
-.status .tag.ok::before{content:"●";color:var(--pos)}
-.status .tag.bad::before{content:"●";color:var(--neg)}
-.watch{border-left:3px solid var(--s4);padding:6px 12px;margin:8px 0;font-size:14px}
-.post{white-space:pre-wrap;background:var(--chip);border-radius:10px;padding:12px;font-size:14px;margin-top:6px}
-details summary{cursor:pointer;color:var(--text2);font-size:13px;margin-top:10px}
-footer{color:var(--text3);font-size:12px;margin-top:28px;line-height:1.7}
-.copy{font-size:12px;border:1px solid var(--line);background:none;color:var(--text2);border-radius:6px;padding:2px 8px;cursor:pointer;margin-left:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters button,select{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:99px;padding:5px 14px;cursor:pointer}
+.filters button.on{background:var(--text);color:#fff;border-color:var(--text)}
+.scroll{max-height:560px;overflow:auto}
+.empty{color:var(--text3);font-size:14px;padding:28px 0}
+.status{display:flex;flex-wrap:wrap;gap:6px 18px}
+.status .tag.ok::before{content:"●";color:var(--pos);font-size:9px}
+.status .tag.bad::before{content:"●";color:var(--neg);font-size:9px}
+.watch{border-left:2px solid var(--text);padding:4px 0 4px 14px;margin:14px 0;font-size:14px}
+.watch a{text-decoration:none;font-weight:600}
+.post{white-space:pre-wrap;border:1px solid var(--line);border-radius:4px;padding:14px;font-size:14px;margin-top:8px}
+details summary{cursor:pointer;color:var(--text2);font-size:13px;margin-top:14px}
+footer{color:var(--text3);font-size:12px;margin-top:20px;padding-top:24px;border-top:1px solid var(--line);line-height:1.8}
+.copy{font-size:11px;border:1px solid var(--line);background:#fff;color:var(--text2);border-radius:4px;padding:1px 7px;cursor:pointer;margin-left:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <h1 id="title">서울 시그널</h1>
-      <div class="sub" id="subtitle"></div>
-    </div>
+  <div class="top">
+    <div class="brand">Seoul Signal · 반크 글로벌 서울 AI 문화관광 홍보대사</div>
     <div class="meta" id="meta">불러오는 중…</div>
-  </header>
+  </div>
+  <h1 id="title">서울 시그널</h1>
+  <p class="lede">영어권 사람들이 서울의 무엇을 궁금해하고, 언론은 서울을 어떻게 이야기하는지 매일 자동으로 모아 AI로 분석합니다. 세계가 궁금해하는 지점을 찾아, 데이터에 근거해 서울을 알리기 위한 도구입니다.</p>
+  <span id="subtitle" hidden></span>
+
+  <div class="about">
+    <div>
+      <h3>무엇을 하나요</h3>
+      <p>매일 아침 서울 관련 영어 위키백과 문서 26개의 조회수와 영어권 뉴스 헤드라인을 수집합니다. AI가 헤드라인을 번역·분류하고, 급상승 키워드와 '관심은 큰데 보도는 적은' 분야를 찾아 오늘의 브리프와 콘텐츠 아이디어를 만듭니다.</p>
+    </div>
+    <div>
+      <h3>왜 만들었나요</h3>
+      <p>홍보는 우리가 하고 싶은 이야기보다 세계가 궁금해하는 이야기에서 시작할 때 닿습니다. 반크의 Seoul Peaks · Heritage · Scenes · Heroes 네 분야별로 영어권의 관심을 측정해, 어떤 서울을 언제 알려야 할지 정하고, 오해나 부정확한 보도를 빨리 발견하는 것이 목적입니다.</p>
+    </div>
+    <div>
+      <h3>어떻게 활용하나요</h3>
+      <ol>
+        <li>AI 브리프에서 오늘의 신호를 확인</li>
+        <li>격차가 큰 분야를 골라 콘텐츠 기획</li>
+        <li>확인이 필요한 보도는 원문을 검토해 바로잡기</li>
+        <li>매주 리포트의 SNS 초안으로 확산</li>
+      </ol>
+    </div>
+  </div>
 
   <div class="grid">
     <section class="card c12" id="brief-card">
+      <div class="num-label">01</div>
       <h2>오늘의 AI 브리프</h2>
-      <p class="desc" id="brief-desc">수집된 데이터를 바탕으로 AI가 정리한 오늘의 신호와 콘텐츠 아이디어</p>
+      <p class="desc" id="brief-desc">수집된 데이터를 근거로 AI가 정리한 오늘의 신호와 콘텐츠 아이디어</p>
       <div id="brief"></div>
       <div class="ideas" id="ideas"></div>
       <div id="watch"></div>
     </section>
 
     <section class="card c8">
-      <h2>카테고리별 관심도 추이</h2>
-      <p class="desc">영어 위키백과 문서 조회수 합계 (반크 4개 플랫폼 기준, 7일 이동평균)</p>
-      <div class="chart"><canvas id="catChart" aria-label="카테고리별 관심도 추이 차트"></canvas></div>
+      <div class="num-label">02</div>
+      <h2>분야별 관심도 추이</h2>
+      <p class="desc">영어 위키백과 문서 조회수 합계, 7일 이동평균. 영어권 사람들이 서울의 어느 분야를 얼마나 찾아보는지 보여 줍니다.</p>
+      <div class="chart"><canvas id="catChart" aria-label="분야별 관심도 추이 차트"></canvas></div>
       <details><summary>표로 보기 (최근 7일 vs 이전 7일)</summary><div id="catTable"></div></details>
     </section>
 
     <section class="card c4">
+      <div class="num-label">03</div>
       <h2>관심 vs 보도 격차</h2>
-      <p class="desc">최근 7일 · 사람들의 관심 점유율과 언론 보도 점유율 비교. 관심이 보도보다 크면 홍보대사가 채울 빈틈</p>
+      <p class="desc">최근 7일. 관심 점유율이 보도 점유율보다 크면, 사람들은 궁금해하는데 언론이 덜 다루는 분야예요. 홍보대사가 채울 빈틈입니다.</p>
       <div class="chart"><canvas id="gapChart" aria-label="관심과 보도 점유율 비교 차트"></canvas></div>
-      <div id="gapNote" class="desc" style="margin-top:8px"></div>
+      <div id="gapNote" class="desc" style="margin-top:10px"></div>
     </section>
 
     <section class="card c7">
+      <div class="num-label">04</div>
       <h2>급상승 키워드</h2>
-      <p class="desc">어제 조회수가 평소(직전 28일)보다 얼마나 튀었는지. z가 2 이상이면 뚜렷한 급상승</p>
-      <div class="scroll" style="max-height:380px"><div id="spikes"></div></div>
+      <p class="desc">어제 조회수가 평소(직전 28일)보다 얼마나 튀었는지. z가 2 이상이면 뚜렷한 급상승으로, 지금 콘텐츠를 내기 좋은 타이밍입니다.</p>
+      <div class="scroll" style="max-height:400px"><div id="spikes"></div></div>
     </section>
 
     <section class="card c5">
+      <div class="num-label">05</div>
       <h2>키워드 살펴보기</h2>
-      <p class="desc">문서 하나를 골라 하루 조회수를 확인하세요</p>
+      <p class="desc">문서 하나를 골라 최근 90일 하루 조회수를 확인하세요.</p>
       <select id="kwSelect" aria-label="키워드 선택"></select>
-      <div class="chart sm" style="margin-top:12px"><canvas id="kwChart"></canvas></div>
+      <div class="chart sm" style="margin-top:14px"><canvas id="kwChart"></canvas></div>
     </section>
 
     <section class="card c6">
+      <div class="num-label">06</div>
       <h2>영어권 언론의 서울 보도량</h2>
-      <p class="desc">GDELT 기준, 미국 언론사가 'Seoul'을 언급한 하루 기사 수</p>
+      <p class="desc">GDELT 기준, 미국 언론사가 'Seoul'을 언급한 하루 기사 수.</p>
       <div class="chart sm"><canvas id="volChart"></canvas></div>
     </section>
 
     <section class="card c6">
+      <div class="num-label">07</div>
       <h2>보도 논조</h2>
-      <p class="desc">GDELT 평균 어조 점수 · 0보다 크면 긍정적, 작으면 부정적</p>
+      <p class="desc">GDELT 평균 어조 점수. 0보다 크면 긍정적, 작으면 부정적인 단어가 많은 보도입니다.</p>
       <div class="chart sm"><canvas id="toneChart"></canvas></div>
     </section>
 
     <section class="card c12">
+      <div class="num-label">08</div>
       <h2>최근 헤드라인</h2>
-      <p class="desc">최근 14일 영어권 뉴스 · AI가 카테고리와 논조를 분류 (원문 링크는 각 언론사)</p>
+      <p class="desc">최근 14일 영어권 뉴스. AI가 분야와 논조를 분류하고 한국어로 번역했어요. 제목을 누르면 원문으로 이동합니다.</p>
       <div class="filters" id="hlFilters"></div>
       <div class="scroll" id="headlines"></div>
     </section>
 
     <section class="card c12" id="weekly-card">
+      <div class="num-label">09</div>
       <h2>주간 리포트</h2>
-      <p class="desc">매주 월요일 자동 생성 · SNS 게시글 초안 포함</p>
+      <p class="desc">매주 월요일 자동 생성. 한 주의 흐름 요약, 다음 주 활동 제안, 바로 쓸 수 있는 SNS 게시글 초안.</p>
       <div id="weekly"></div>
     </section>
 
     <section class="card c12">
+      <div class="num-label">10</div>
       <h2>수집 상태</h2>
+      <p class="desc">각 데이터 소스가 오늘 정상적으로 수집됐는지 보여 줍니다.</p>
       <div class="status" id="status"></div>
-      <div id="missing" class="desc" style="margin-top:10px"></div>
+      <div id="missing" class="desc" style="margin-top:12px"></div>
     </section>
   </div>
 
@@ -229,11 +258,11 @@ const lineOpts = (extra={}) => ({
 
 function renderMeta(meta){
   META = meta;
-  document.getElementById("title").textContent = meta.project?.name || "서울 시그널";
+  
   document.getElementById("subtitle").textContent = meta.project?.subtitle || "";
   const t = meta.last_run ? new Date(meta.last_run) : null;
   document.getElementById("meta").innerHTML = t
-    ? `대상: ${esc(meta.target)}<br>마지막 업데이트: ${t.toLocaleString("ko-KR",{dateStyle:"medium", timeStyle:"short"})}`
+    ? `대상: ${esc(meta.target)} · 마지막 업데이트: ${t.toLocaleString("ko-KR",{dateStyle:"medium", timeStyle:"short"})}`
     : "아직 첫 수집 전입니다";
   const names = {wikipedia:"위키백과", gdelt_timeline:"GDELT 보도량", google_news:"구글 뉴스", gdelt_articles:"GDELT 기사",
                  ai_classify:"AI 분류", ai_brief:"AI 브리프", ai_weekly:"AI 주간 리포트"};
@@ -341,7 +370,7 @@ function renderKeyword(wiki){
 function renderNews(tl){
   const days = Object.keys(tl||{}).sort().slice(-90);
   if(!days.length){
-    ["volChart","toneChart"].forEach(id=>document.getElementById(id).parentElement.innerHTML = `<div class="empty">첫 수집 후 표시됩니다</div>`); return;
+    ["volChart","toneChart"].forEach(id=>{const c=document.getElementById(id).parentElement; c.classList.remove("chart","sm"); c.innerHTML = `<div class="empty">GDELT 데이터가 아직 들어오지 않았어요. 아래 수집 상태를 확인하세요.</div>`;}); return;
   }
   const labels = days.map(d=>d.slice(5));
   new Chart(document.getElementById("volChart"), {type:"line",
